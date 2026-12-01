@@ -90,3 +90,17 @@ All concentration plots display in **original measurement units** with mice colo
   - `doc/exp2_analysis.qmd` → rendered to `doc/exp2_analysis.html` and `doc/exp2_analysis.pdf` (mirroring `doc/exp1_analysis.*`).
   - `doc/analysis2.md` — condensed empirical results tables, sensitivity summaries, and figure/CSV manifest (mirroring `doc/analysis1.md`).
   - `figures/exp2_*.{png,pdf}` and `data/exp2_*.csv`.
+
+### 5. Multiple-Testing Adjustment (Benjamini–Hochberg)
+
+In Step 2, we test `NDNB25` vs. `DMSO` separately across **5 conditions within each panel** (5 IBMX doses in `Fig4H`; 5 PDE inhibitors in `Fig4J` and `Fig4L`). Whenever multiple statistical tests are run in the same experiment, the chance of seeing a false positive ($p < 0.05$ purely by chance) increases.
+
+To account for this, we adjust the 5 raw $p$-values within each panel using the **Benjamini–Hochberg (BH)** procedure (`stats::p.adjust(..., method = "BH")`). In plain language:
+
+- **What it controls:** BH controls the **False Discovery Rate (FDR)** — the expected *proportion* of false positives among the conditions called statistically significant. For example, using a BH-adjusted threshold of `0.05` means that, on average, at most 5% of the conditions flagged as significant are expected to be false alarms.
+- **How it works:** The 5 raw $p$-values in a panel are ranked from smallest to largest, scaled upward according to their rank (`p_adj = min(1, p * m / rank)`, enforced to be non-decreasing), so the smallest $p$-value faces the strictest adjustment (`× 5`) while larger $p$-values are adjusted more gently.
+- **Why BH rather than Bonferroni:** Classic Bonferroni correction multiplies every $p$-value by 5 to guard against *even a single* false positive anywhere in the family, which can be overly conservative when several real effects are present. BH provides a standard, well-powered balance for multi-condition biomedical experiments.
+
+**Reference:**
+
+- Benjamini, Y., & Hochberg, Y. (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society: Series B (Methodological)*, 57(1), 289–300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
