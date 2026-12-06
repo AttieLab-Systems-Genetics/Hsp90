@@ -40,7 +40,7 @@ Each panel in Experiment 2 (`Fig4H`: IBMX dose-response on `EPAC`, `Fig4J`: PDE 
 Each panel (`Fig4H`, `Fig4J`, `Fig4L`) is analyzed independently in R (`tidyverse`, `nlme`) via `../R/exp2_helpers.R`:
 
 1. **Step 1 — Overall Repeated-Measures Mixed-Effects Model (per panel):**
-   - Fixed effects: `log(value) ~ treatment * condition` (testing `treatment` main effect, `condition` main effect, and `treatment:condition` interaction).
+   - Fixed effects: `log(value) ~ treatment * condition`, reporting Type III marginal $F$-values and $p$-values (`stats::anova(..., type = "marginal")`) for `treatment`, `condition`, and the **pure `treatment:condition` interaction** (verified identical to sequential Type I for the highest-order interaction term).
    - Random effects (nested hierarchy): `random = ~ 1 | mouse_uid / islet_id` (repeated conditions nested within `islet_id`, `islet_id` nested within `mouse_uid`).
    - **Variance & within-islet correlation selection (REML LRT / AIC):** Because empirical variance increases markedly across conditions (e.g., `Fig4H` SD rises from `0.028` at `3` µM to `0.070` at `300` µM; `Fig4J` SD rises from `0.012` at `MP10` to `0.094` at `IBMX`), compare:
      - Homoscedastic compound symmetry (`random = ~ 1 | mouse_uid / islet_id`),
